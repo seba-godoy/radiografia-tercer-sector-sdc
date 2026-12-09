@@ -1,0 +1,32 @@
+name: Edición descriptiva QA
+on:
+  pull_request:
+    paths:
+      - "preview/descriptiva/**"
+      - "tests/descriptiva.e2e.cjs"
+      - ".github/workflows/descriptiva-ui.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  descriptiva-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baseline y sintaxis
+        run: |
+          python3 scripts/validate_baseline.py
+          for f in preview/descriptiva/*.mjs; do node --check "$f"; done
+      - name: Instalar navegador de pruebas
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Recorrer edición descriptiva
+        run: node tests/descriptiva.e2e.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: descriptiva-capturas
+          path: preview/descriptiva/test-results/
+          retention-days: 14
