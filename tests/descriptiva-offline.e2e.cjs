@@ -1,0 +1,43 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ try{
+  const context=await browser.newContext({viewport:{width:1440,height:900},offline:true});
+  const page=await context.newPage();const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Petición externa '+r.url());});
+  await page.goto('file://'+path.resolve('dist/Radiografia_Tercer_Sector.html'));
+  await page.locator('.pain-row').first().waitFor();
+  assert.equal(await page.locator('.pain-row').count(),31);
+  await page.selectOption('#scope-top','fundaciones');
+  assert.deepEqual(await page.locator('.band-card b').allTextContents(),['6','13','12']);
+  await page.locator('[data-problem="P20"]').click();
+  assert.equal(await page.locator('.evidence-item').count(),9);
+  await page.locator('[data-mf-go-source="F03"]').click();
+  assert.equal(await page.locator('#mf-detail-title').count(),1);
+  assert.equal(await page.locator('.mf-source-row').count(),26);
+  await page.reload();
+  await page.locator('[data-mf-return]').click();
+  assert.equal(await page.locator('.drawer').count(),1);
+  await page.keyboard.press('Escape');
+  await page.locator('.subnav [data-go="metodos"]').click();
+  await page.locator('a[href="#mf-banco"]').click();
+  await page.locator('#mf-search').fill('zzzzsinresultado');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.mf-no-results').count(),1);
+  await page.locator('[data-mf-reset]').click();
+  assert.equal(await page.locator('.mf-source-row').count(),26);
+  await page.locator('.subnav [data-go="problemas"]').click();
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.locator('[data-problem="P48"]').click();
+  assert.equal(await page.locator('.drawer').count(),1);
+  await page.keyboard.press('Escape');
+  await page.reload();
+  assert.equal(await page.locator('.pain-row').count(),31);
+  assert.deepEqual(errors,[]);
+  console.log('HTML AUTÓNOMO PASS: sin red; 31 fichas; datos 6/13/12; P20-F03-retorno; recarga; búsqueda; anclas; P48 móvil; cero errores y peticiones externas.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

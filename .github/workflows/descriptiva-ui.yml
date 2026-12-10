@@ -4,6 +4,8 @@ on:
     paths:
       - "preview/descriptiva/**"
       - "tests/descriptiva.e2e.cjs"
+      - "tests/descriptiva-offline.e2e.cjs"
+      - "scripts/export_descriptiva.py"
       - ".github/workflows/descriptiva-ui.yml"
   workflow_dispatch:
 permissions:
@@ -24,6 +26,10 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Recorrer edición descriptiva
         run: node tests/descriptiva.e2e.cjs
+      - name: Exportar y probar HTML autónomo sin conexión
+        run: |
+          python3 scripts/export_descriptiva.py
+          node tests/descriptiva-offline.e2e.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
