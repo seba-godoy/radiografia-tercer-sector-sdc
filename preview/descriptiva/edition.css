@@ -1,0 +1,28 @@
+/* Edición descriptiva: mismos componentes y marca, con dos accesos. */
+.subnav-inner {justify-content:flex-start;gap:28px}
+.subnav-inner a {white-space:normal}
+.page-top h1 {max-width:940px}
+.page-intro {max-width:850px}
+.edition-details {margin:18px 0;border:1px solid #ddd5ca;border-radius:12px;background:#fff;padding:16px 20px}
+.edition-details>summary {cursor:pointer;color:#215f96;font-weight:700;font-size:.88rem;line-height:1.6}
+.edition-details .h1-coverage {margin-top:16px;border:0;padding:0}
+.edition-note {margin:12px 0}
+.edition-note summary {cursor:pointer;font-size:.75rem;color:#25659b;font-weight:700}
+.edition-evidence {margin:24px 0}
+.edition-evidence-intro,.edition-audience>p {font-size:.9rem;line-height:1.7;color:#505b66}
+.edition-audience {border-top:1px solid #dedede;padding-top:22px}
+.edition-audience .callout {margin-top:14px}
+.edition-audience .callout p {margin:0}
+.edition-end {padding-top:25px;margin-top:24px;border-top:1px solid #ddd5ca;font-size:.84rem;color:#58616a}
+.edition-end a {color:#206ca6;text-decoration:underline;font-weight:700}
+.edition-details .h1-drawer-profile {border:0;margin:0;padding-bottom:0}
+.edition-details .h1-drawer-counters {margin-top:20px}
+summary:focus-visible {outline:3px solid #ef9f53;outline-offset:4px}
+html {scroll-padding-top:145px}
+@media(max-width:600px){
+ .subnav-inner {gap:8px}
+ .subnav-inner a {flex:1;padding:16px 8px;font-size:.75rem;text-align:center}
+ .edition-details {padding:14px}
+ .page-top h1 {font-size:2rem}
+ .site-footer {gap:16px}
+}
